@@ -1,0 +1,18 @@
+# UE 生成文件，也适用于插件中的同名目录
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+
+# 本机 IDE 配置和生成的工程文件
+/.vscode/
+/.vs/
+/.idea/
+/*.code-workspace
+/*.sln
+/Makefile
+
+# 游戏打包输出，按实际输出位置维护
+/Build/LowVRAM/
+/Dist/
+/Packages/
