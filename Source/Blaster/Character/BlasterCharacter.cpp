@@ -4,6 +4,13 @@
 #include "BlasterCharacter.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "Camera/CameraComponent.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedInputSubsystems.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
+#include "InputMappingContext.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/PlayerController.h"
 
 // Sets default values
 ABlasterCharacter::ABlasterCharacter()
@@ -40,5 +47,86 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+    if (APlayerController* PC = Cast<APlayerController>(GetController())) 
+    {
+        if (ULocalPlayer* LocalPlayer = PC->GetLocalPlayer()) 
+        {
+            UEnhancedInputLocalPlayerSubsystem* Subsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+
+            if (Subsystem && DefaultMappingContext)
+            {
+                Subsystem->AddMappingContext(DefaultMappingContext, 0);
+            }
+        }
+    }
+
+    UEnhancedInputComponent* Input = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+
+    if (!Input)
+    {
+        return;
+    }
+
+    if (MoveAction)
+    {
+        Input->BindAction(
+            MoveAction, ETriggerEvent::Triggered,
+            this, &ThisClass::Move
+        );
+    }
+
+    if (LookAction)
+    {
+        Input->BindAction(
+            LookAction, ETriggerEvent::Triggered,
+            this, &ThisClass::Look
+        );
+    }
+
+    if (JumpAction)
+    {
+        Input->BindAction(
+            JumpAction, ETriggerEvent::Started,
+            this, &ACharacter::Jump
+        );
+
+        Input->BindAction(
+            JumpAction, ETriggerEvent::Completed,
+            this, &ACharacter::StopJumping
+        );
+
+        Input->BindAction(
+            JumpAction, ETriggerEvent::Canceled,
+            this, &ACharacter::StopJumping
+        );
+    }
 }
 
+void ABlasterCharacter::Move(const FInputActionValue& Value)
+{
+    if (!Controller)
+    {
+        return;
+    }
+
+    const FVector2D Input = Value.Get<FVector2D>();
+    const FRotator YawRotation(0.f, Controller->GetControlRotation().Yaw, 0.f);
+    const FVector Forward = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::X);
+    const FVector Right = FRotationMatrix(YawRotation).GetUnitAxis(EAxis::Y);
+
+    AddMovementInput(Forward, Input.X);
+    AddMovementInput(Right, Input.Y);
+}
+
+void ABlasterCharacter::Look(const FInputActionValue& Value)
+{
+    if (!Controller)
+    {
+        return;
+    }
+
+    const FVector2D Input = Value.Get<FVector2D>();
+
+    AddControllerYawInput(Input.X);
+    AddControllerPitchInput(-Input.Y);
+}
