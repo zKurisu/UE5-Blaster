@@ -31,4 +31,8 @@ private:
     UPROPERTY(BlueprintReadOnly, Category = "Movement",
         meta = (AllowPrivateAccess = "true"))
     bool bIsAccelerating = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Movement",
+        meta = (AllowPrivateAccess = "true"))
+    bool bWeaponEquipped = false;
 };
