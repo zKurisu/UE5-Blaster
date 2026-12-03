@@ -13,6 +13,8 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/WidgetComponent.h"
+#include "Net/UnrealNetwork.h"
+#include "Blaster/Weapon/Weapon.h"
 
 // Sets default values
 ABlasterCharacter::ABlasterCharacter()
@@ -36,6 +38,17 @@ ABlasterCharacter::ABlasterCharacter()
     OverheadWidget->SetupAttachment(RootComponent);
 }
 
+void ABlasterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME_CONDITION(
+        ABlasterCharacter,
+        OverlappingWeapon,
+        COND_OwnerOnly
+    );
+}
+
 // Called when the game starts or when spawned
 void ABlasterCharacter::BeginPlay()
 {
@@ -47,7 +60,6 @@ void ABlasterCharacter::BeginPlay()
 void ABlasterCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
 }
 
 // Called to bind functionality to input
@@ -137,4 +149,32 @@ void ABlasterCharacter::Look(const FInputActionValue& Value)
 
     AddControllerYawInput(Input.X);
     AddControllerPitchInput(-Input.Y);
+}
+
+void ABlasterCharacter::OnRep_OverlappingWeapon(AWeapon* LastWeapon)
+{
+    if (OverlappingWeapon)
+    {
+        OverlappingWeapon->ShowPickupWidget(true);
+    }
+    if (LastWeapon)
+    {
+        LastWeapon->ShowPickupWidget(false);
+    }
+}
+
+void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
+{
+    if (OverlappingWeapon)
+    {
+        OverlappingWeapon->ShowPickupWidget(false);
+    }
+    OverlappingWeapon = Weapon;
+    if (IsLocallyControlled())
+    {
+        if (OverlappingWeapon)
+        {
+            OverlappingWeapon->ShowPickupWidget(true);
+        }
+    }
 }
