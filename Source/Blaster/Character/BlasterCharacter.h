@@ -19,13 +19,10 @@ public:
 	// Sets default values for this character's properties
 	ABlasterCharacter();
 
-	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    virtual void PostInitializeComponents() override;
 
 protected:
 	// Called when the game starts or when spawned
@@ -43,8 +40,12 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Input")
     TObjectPtr<UInputAction> JumpAction;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Input")
+    TObjectPtr<UInputAction> EquipAction;
+
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
+    void EquipButtonPressed();
 
 private:
     UPROPERTY(VisibleAnywhere, Category = Camera)
@@ -61,6 +62,9 @@ private:
 
     UFUNCTION()
     void OnRep_OverlappingWeapon(AWeapon* LastWeapon);
+
+    UPROPERTY(VisibleAnywhere)
+    class UCombatComponent* Combat;
 
 public:	
     void SetOverlappingWeapon(AWeapon* Weapon);

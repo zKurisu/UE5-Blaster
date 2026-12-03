@@ -15,6 +15,7 @@
 #include "Components/WidgetComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Blaster/Weapon/Weapon.h"
+#include "Blaster/BlasterComponents/CombatComponent.h"
 
 // Sets default values
 ABlasterCharacter::ABlasterCharacter()
@@ -36,6 +37,18 @@ ABlasterCharacter::ABlasterCharacter()
 
     OverheadWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("OverheadWidget"));
     OverheadWidget->SetupAttachment(RootComponent);
+
+    Combat = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
+    Combat->SetIsReplicated(true);
+}
+
+void ABlasterCharacter::PostInitializeComponents()
+{
+    Super::PostInitializeComponents();
+    if (Combat)
+    {
+        Combat->Character = this;
+    }
 }
 
 void ABlasterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -120,6 +133,14 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
             this, &ACharacter::StopJumping
         );
     }
+
+    if (EquipAction)
+    {
+        Input->BindAction(
+            EquipAction, ETriggerEvent::Triggered,
+            this, &ThisClass::EquipButtonPressed
+        );
+    }
 }
 
 void ABlasterCharacter::Move(const FInputActionValue& Value)
@@ -149,6 +170,14 @@ void ABlasterCharacter::Look(const FInputActionValue& Value)
 
     AddControllerYawInput(Input.X);
     AddControllerPitchInput(-Input.Y);
+}
+
+void ABlasterCharacter::EquipButtonPressed()
+{
+    if (Combat && HasAuthority())
+    {
+        Combat->EquipWeapon(OverlappingWeapon);
+    }
 }
 
 void ABlasterCharacter::OnRep_OverlappingWeapon(AWeapon* LastWeapon)
