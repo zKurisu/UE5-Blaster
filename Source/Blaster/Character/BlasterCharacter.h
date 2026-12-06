@@ -43,9 +43,13 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Input")
     TObjectPtr<UInputAction> EquipAction;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Input")
+    TObjectPtr<UInputAction> CrouchAction;
+
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void EquipButtonPressed();
+    void CrouchButtonPressed();
 
 private:
     UPROPERTY(VisibleAnywhere, Category = Camera)

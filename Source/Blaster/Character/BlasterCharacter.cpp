@@ -40,6 +40,8 @@ ABlasterCharacter::ABlasterCharacter()
 
     Combat = CreateDefaultSubobject<UCombatComponent>(TEXT("CombatComponent"));
     Combat->SetIsReplicated(true);
+
+    GetCharacterMovement()->NavAgentProps.bCanCrouch = true;
 }
 
 void ABlasterCharacter::PostInitializeComponents()
@@ -141,6 +143,14 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
             this, &ThisClass::EquipButtonPressed
         );
     }
+
+    if (CrouchAction)
+    {
+        Input->BindAction(
+            CrouchAction, ETriggerEvent::Triggered,
+            this, &ThisClass::CrouchButtonPressed
+        );
+    }
 }
 
 void ABlasterCharacter::Move(const FInputActionValue& Value)
@@ -187,11 +197,24 @@ void ABlasterCharacter::EquipButtonPressed()
     }
 }
 
+
 void ABlasterCharacter::ServerEquipButtonPressed_Implementation()
 {
     if (Combat)
     {
         Combat->EquipWeapon(OverlappingWeapon);
+    }
+}
+
+void ABlasterCharacter::CrouchButtonPressed()
+{
+    if (bIsCrouched)
+    {
+        UnCrouch();
+    }
+    else 
+    {
+        Crouch();
     }
 }
 
