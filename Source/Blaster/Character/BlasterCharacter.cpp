@@ -151,6 +151,18 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
             this, &ThisClass::CrouchButtonPressed
         );
     }
+
+    if (AimAction)
+    {
+        Input->BindAction(
+            AimAction, ETriggerEvent::Triggered,
+            this, &ThisClass::AimButtonPressed
+        );
+        Input->BindAction(
+            AimAction, ETriggerEvent::Completed,
+            this, &ThisClass::AimButtonReleased
+        );
+    }
 }
 
 void ABlasterCharacter::Move(const FInputActionValue& Value)
@@ -218,6 +230,22 @@ void ABlasterCharacter::CrouchButtonPressed()
     }
 }
 
+void ABlasterCharacter::AimButtonPressed()
+{
+    if (Combat)
+    {
+        Combat->SetAiming(true);
+    }
+}
+
+void ABlasterCharacter::AimButtonReleased()
+{
+    if (Combat)
+    {
+        Combat->SetAiming(false);
+    }
+}
+
 void ABlasterCharacter::OnRep_OverlappingWeapon(AWeapon* LastWeapon)
 {
     if (OverlappingWeapon)
@@ -249,4 +277,9 @@ void ABlasterCharacter::SetOverlappingWeapon(AWeapon* Weapon)
 bool ABlasterCharacter::IsWeaponEquipped()
 {
     return (Combat && Combat->EquippedWeapon);
+}
+
+bool ABlasterCharacter::IsAiming()
+{
+    return (Combat && Combat->bAiming);
 }

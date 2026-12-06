@@ -46,10 +46,15 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Input")
     TObjectPtr<UInputAction> CrouchAction;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Input")
+    TObjectPtr<UInputAction> AimAction;
+
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void EquipButtonPressed();
     void CrouchButtonPressed();
+    void AimButtonPressed();
+    void AimButtonReleased();
 
 private:
     UPROPERTY(VisibleAnywhere, Category = Camera)
@@ -76,4 +81,5 @@ private:
 public:	
     void SetOverlappingWeapon(AWeapon* Weapon);
     bool IsWeaponEquipped();
+    bool IsAiming();
 };

@@ -39,4 +39,8 @@ private:
     UPROPERTY(BlueprintReadOnly, Category = "Movement",
         meta = (AllowPrivateAccess = "true"))
     bool bIsCrouched = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Movement",
+        meta = (AllowPrivateAccess = "true"))
+    bool bAiming = false;
 };
