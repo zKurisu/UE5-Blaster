@@ -16,6 +16,8 @@ UCombatComponent::UCombatComponent()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = false;
 
+    BaseWalkSpeed = 600.f;
+    AimWalkSpeed = 450.f;
 	// ...
 }
 
@@ -25,16 +27,28 @@ void UCombatComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// ...
-	
+    if (Character)
+    {
+        Character->GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
+    }
 }
 
 void UCombatComponent::SetAiming(bool bIsAiming)
 {
     bAiming = bIsAiming;
-    if (Character->HasAuthority())
+    ServerSetAiming(bIsAiming);
+    if (Character)
     {
-        ServerSetAiming(bIsAiming);
+        Character->GetCharacterMovement()->MaxWalkSpeed = bIsAiming ? AimWalkSpeed : BaseWalkSpeed;
+    }
+}
+
+void UCombatComponent::ServerSetAiming_Implementation(bool bIsAiming)
+{
+    bAiming = bIsAiming;
+    if (Character)
+    {
+        Character->GetCharacterMovement()->MaxWalkSpeed = bIsAiming ? AimWalkSpeed : BaseWalkSpeed;
     }
 }
 
@@ -46,12 +60,6 @@ void UCombatComponent::OnRep_EquippedWeapon()
         Character->bUseControllerRotationYaw = true;
     }
 }
-
-void UCombatComponent::ServerSetAiming_Implementation(bool bIsAiming)
-{
-    bAiming = bIsAiming;
-}
-
 
 // Called every frame
 void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
