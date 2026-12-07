@@ -20,15 +20,6 @@ public:
     void EquipWeapon(class AWeapon* WeaponToEquip);
     void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-private:
-    class ABlasterCharacter* Character;
-
-    UPROPERTY(Replicated)
-    AWeapon* EquippedWeapon;
-
-    UPROPERTY(Replicated)
-    bool bAiming;
-
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
@@ -36,6 +27,18 @@ protected:
 
     UFUNCTION(Server, Reliable)
     void ServerSetAiming(bool bIsAiming);
+
+    UFUNCTION()
+    void OnRep_EquippedWeapon();
+
+private:
+    class ABlasterCharacter* Character;
+
+    UPROPERTY(ReplicatedUsing = OnRep_EquippedWeapon)
+    AWeapon* EquippedWeapon;
+
+    UPROPERTY(Replicated)
+    bool bAiming;
 
 public:	
 		
