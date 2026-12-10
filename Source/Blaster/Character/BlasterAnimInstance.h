@@ -36,6 +36,8 @@ private:
         meta = (AllowPrivateAccess = "true"))
     bool bWeaponEquipped = false;
 
+    class AWeapon* EquippedWeapon;
+
     UPROPERTY(BlueprintReadOnly, Category = "Movement",
         meta = (AllowPrivateAccess = "true"))
     bool bIsCrouched = false;
@@ -63,4 +65,8 @@ private:
     UPROPERTY(BlueprintReadOnly, Category = "Movement",
         meta = (AllowPrivateAccess = "true"))
     float AO_Pitch;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Movement",
+        meta = (AllowPrivateAccess = "true"))
+    FTransform LeftHandTransform;
 };
