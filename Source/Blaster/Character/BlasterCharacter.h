@@ -87,6 +87,7 @@ private:
 
     ETurningInPlace TurningInPlace;
     void TurnInPlace(float DeltaTime);
+    virtual void Jump() override;
 
 public:	
     void SetOverlappingWeapon(AWeapon* Weapon);
