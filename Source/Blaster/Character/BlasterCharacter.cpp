@@ -192,7 +192,7 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
     if (FireAction)
     {
         Input->BindAction(
-            FireAction, ETriggerEvent::Triggered,
+            FireAction, ETriggerEvent::Started,
             this, &ThisClass::FireButtonPressed
         );
         Input->BindAction(
