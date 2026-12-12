@@ -24,6 +24,7 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     virtual void PostInitializeComponents() override;
+    void PlayFireMontage(bool bAiming);
 
 protected:
 	// Called when the game starts or when spawned
@@ -50,6 +51,9 @@ protected:
     UPROPERTY(EditDefaultsOnly, Category = "Input")
     TObjectPtr<UInputAction> AimAction;
 
+    UPROPERTY(EditDefaultsOnly, Category = "Input")
+    TObjectPtr<UInputAction> FireAction;
+
     void Move(const FInputActionValue& Value);
     void Look(const FInputActionValue& Value);
     void EquipButtonPressed();
@@ -57,6 +61,9 @@ protected:
     void AimButtonPressed();
     void AimButtonReleased();
     void AimOffset(float DeltaTime);
+    virtual void Jump() override;
+    void FireButtonPressed();
+    void FireButtonReleased();
 
 private:
     UPROPERTY(VisibleAnywhere, Category = Camera)
@@ -87,7 +94,9 @@ private:
 
     ETurningInPlace TurningInPlace;
     void TurnInPlace(float DeltaTime);
-    virtual void Jump() override;
+
+    UPROPERTY(EditAnywhere, Category = Combat)
+    class UAnimMontage* FireWeaponMontage;
 
 public:	
     void SetOverlappingWeapon(AWeapon* Weapon);

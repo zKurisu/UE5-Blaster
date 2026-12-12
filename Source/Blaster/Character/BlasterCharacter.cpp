@@ -18,6 +18,7 @@
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "BlasterAnimInstance.h"
 
 // Sets default values
 ABlasterCharacter::ABlasterCharacter()
@@ -59,6 +60,20 @@ void ABlasterCharacter::PostInitializeComponents()
     if (Combat)
     {
         Combat->Character = this;
+    }
+}
+
+void ABlasterCharacter::PlayFireMontage(bool bAiming)
+{
+    if (Combat == nullptr || Combat->EquippedWeapon == nullptr) return;
+
+    UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+    if (AnimInstance && FireWeaponMontage)
+    {
+        AnimInstance->Montage_Play(FireWeaponMontage);
+        FName SectionName;
+        SectionName = bAiming ? FName("RifleAim") : FName("RifleHip");
+        AnimInstance->Montage_JumpToSection(SectionName);
     }
 }
 
@@ -171,6 +186,18 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
         Input->BindAction(
             AimAction, ETriggerEvent::Completed,
             this, &ThisClass::AimButtonReleased
+        );
+    }
+
+    if (FireAction)
+    {
+        Input->BindAction(
+            FireAction, ETriggerEvent::Triggered,
+            this, &ThisClass::FireButtonPressed
+        );
+        Input->BindAction(
+            FireAction, ETriggerEvent::Completed,
+            this, &ThisClass::FireButtonReleased
         );
     }
 }
@@ -315,6 +342,23 @@ void ABlasterCharacter::Jump()
     else
     {
         Super::Jump();
+    }
+}
+
+void ABlasterCharacter::FireButtonPressed()
+{
+    if (Combat)
+    {
+        Combat->FireButtonPressed(true);
+    }
+
+}
+
+void ABlasterCharacter::FireButtonReleased()
+{
+    if (Combat)
+    {
+        Combat->FireButtonPressed(false);
     }
 }
 
