@@ -20,4 +20,7 @@ protected:
 private:
     UPROPERTY(VisibleAnywhere)
     UStaticMeshComponent* CasingMesh;
+
+    UPROPERTY(EditAnywhere)
+    float ShellEjectionImpulse;
 };
