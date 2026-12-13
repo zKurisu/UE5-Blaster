@@ -4,6 +4,9 @@
 #include "Projectile.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "CascadeFunctionLibrary.h"
+#include "Particles/ParticleSystemComponent.h"
+#include "Particles/ParticleSystem.h"
 
 AProjectile::AProjectile()
 {
@@ -25,6 +28,17 @@ void AProjectile::BeginPlay()
 {
 	Super::BeginPlay();
 	
+    if (Tracer)
+    {
+        TracerComponent = UCascadeFunctionLibrary::SpawnEmitterAttached(
+            Tracer,
+            CollisionBox,
+            FName(),
+            GetActorLocation(),
+            GetActorRotation(),
+            EAttachLocation::KeepWorldPosition
+        );
+    }
 }
 
 void AProjectile::Tick(float DeltaTime)
@@ -32,4 +46,3 @@ void AProjectile::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 }
-
