@@ -93,6 +93,17 @@ private:
 
     void InterpFOV(float DeltaTime);
 
+    /*
+     * Automatic fire
+     * */
+    FTimerHandle FireTimer;
+
+    bool bCanFire = true;
+
+    void Fire();
+    void StartFireTimer();
+    void FireTimerFinished();
+
 public:	
 		
 };
