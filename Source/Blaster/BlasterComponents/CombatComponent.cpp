@@ -2,14 +2,16 @@
 
 
 #include "CombatComponent.h"
-#include "Blaster/Weapon/Weapon.h"
-#include "Blaster/Character/BlasterCharacter.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "Components/SphereComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Kismet/GameplayStatics.h"
 #include "DrawDebugHelpers.h"
+#include "Blaster/Weapon/Weapon.h"
+#include "Blaster/Character/BlasterCharacter.h"
+#include "Blaster/PlayerController/BlasterPlayerController.h"
+#include "Blaster/HUD/BlasterHUD.h"
 
 // Sets default values for this component's properties
 UCombatComponent::UCombatComponent()
@@ -39,6 +41,45 @@ void UCombatComponent::BeginPlay()
     if (Character)
     {
         Character->GetCharacterMovement()->MaxWalkSpeed = BaseWalkSpeed;
+    }
+}
+
+void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+
+    SetHUDCrosshairs(float DeltaTime);
+}
+
+void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
+{
+    if (Character == nullptr || Character->Controller == nullptr) return;
+
+    Controller = Controller == nullptr ? Cast<BlasterPlayerController>(Character->Controller) : Controller;
+    if (Controller)
+    {
+        HUD = HUD == nullptr ? Cast<ABlasterHUD>(Controller->GetHUD()) : HUD;
+        if (HUD)
+        {
+            FHUDPackage HUDPackage;
+            if (EquippedWeapon)
+            {
+                HUDPackage.CrosshairCenter = EquippedWeapon->CrosshairCenter;
+                HUDPackage.CrosshairLeft = EquippedWeapon->CrosshairLeft;
+                HUDPackage.CrosshairRight = EquippedWeapon->CrosshairRight;
+                HUDPackage.CrosshairTop = EquippedWeapon->CrosshairTop;
+                HUDPackage.CrosshairBottom = EquippedWeapon->CrosshairBottom;
+            }
+            else
+            {
+                HUDPackage.CrosshairCenter = nullptr;
+                HUDPackage.CrosshairLeft = nullptr;
+                HUDPackage.CrosshairRight = nullptr;
+                HUDPackage.CrosshairTop = nullptr;
+                HUDPackage.CrosshairBottom = nullptr;
+            }
+            HUD->SetHUDPackage(HUDPackage);
+        }
     }
 }
 
@@ -129,11 +170,6 @@ void UCombatComponent::MulticastFire_Implementation(const FVector_NetQuantize& T
         Character->PlayFireMontage(bAiming);
         EquippedWeapon->Fire(TraceHitTarget);
     }
-}
-
-void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
 
