@@ -48,14 +48,14 @@ void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-    SetHUDCrosshairs(float DeltaTime);
+    SetHUDCrosshairs(DeltaTime);
 }
 
 void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
 {
     if (Character == nullptr || Character->Controller == nullptr) return;
 
-    Controller = Controller == nullptr ? Cast<BlasterPlayerController>(Character->Controller) : Controller;
+    Controller = Controller == nullptr ? Cast<ABlasterPlayerController>(Character->Controller) : Controller;
     if (Controller)
     {
         HUD = HUD == nullptr ? Cast<ABlasterHUD>(Controller->GetHUD()) : HUD;
@@ -64,19 +64,19 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
             FHUDPackage HUDPackage;
             if (EquippedWeapon)
             {
-                HUDPackage.CrosshairCenter = EquippedWeapon->CrosshairCenter;
-                HUDPackage.CrosshairLeft = EquippedWeapon->CrosshairLeft;
-                HUDPackage.CrosshairRight = EquippedWeapon->CrosshairRight;
-                HUDPackage.CrosshairTop = EquippedWeapon->CrosshairTop;
-                HUDPackage.CrosshairBottom = EquippedWeapon->CrosshairBottom;
+                HUDPackage.CrosshairsCenter = EquippedWeapon->CrosshairsCenter;
+                HUDPackage.CrosshairsLeft = EquippedWeapon->CrosshairsLeft;
+                HUDPackage.CrosshairsRight = EquippedWeapon->CrosshairsRight;
+                HUDPackage.CrosshairsTop = EquippedWeapon->CrosshairsTop;
+                HUDPackage.CrosshairsBottom = EquippedWeapon->CrosshairsBottom;
             }
             else
             {
-                HUDPackage.CrosshairCenter = nullptr;
-                HUDPackage.CrosshairLeft = nullptr;
-                HUDPackage.CrosshairRight = nullptr;
-                HUDPackage.CrosshairTop = nullptr;
-                HUDPackage.CrosshairBottom = nullptr;
+                HUDPackage.CrosshairsCenter = nullptr;
+                HUDPackage.CrosshairsLeft = nullptr;
+                HUDPackage.CrosshairsRight = nullptr;
+                HUDPackage.CrosshairsTop = nullptr;
+                HUDPackage.CrosshairsBottom = nullptr;
             }
             HUD->SetHUDPackage(HUDPackage);
         }

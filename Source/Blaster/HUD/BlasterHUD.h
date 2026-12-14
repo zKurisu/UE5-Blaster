@@ -11,11 +11,11 @@ struct FHUDPackage
 {
     GENERATED_BODY()
 public:
-    class UTexture2D* CrosshairCenter;
-    UTexture2D* CrosshairLeft;
-    UTexture2D* CrosshairRight;
-    UTexture2D* CrosshairTop;
-    UTexture2D* CrosshairBottom;
+    class UTexture2D* CrosshairsCenter;
+    UTexture2D* CrosshairsLeft;
+    UTexture2D* CrosshairsRight;
+    UTexture2D* CrosshairsTop;
+    UTexture2D* CrosshairsBottom;
 };
 
 /**
@@ -31,6 +31,9 @@ public:
 
 private:
     FHUDPackage HUDPackage;
+
+    void DrawCrosshair(UTexture2D* Texture, FVector2D ViewportCenter);
+
 public:
-    FORCEINLINE void SetHUDPackage(const FHUDPackage& Package) { HUDPackage = Package };
+    FORCEINLINE void SetHUDPackage(const FHUDPackage& Package) { HUDPackage = Package; };
 };
