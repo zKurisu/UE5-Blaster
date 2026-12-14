@@ -49,6 +49,12 @@ void UCombatComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
     SetHUDCrosshairs(DeltaTime);
+    if (Character && Character->IsLocallyControlled())
+    {
+        FHitResult HitResult;
+        TraceUnderCrosshairs(HitResult);
+        HitTarget = HitResult.ImpactPoint;
+    }
 }
 
 void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
@@ -94,7 +100,7 @@ void UCombatComponent::SetHUDCrosshairs(float DeltaTime)
             }
             else
             {
-                CrosshairInAirFactor = FMath::FInterpTo(CrosshairInAirFactor, 0f, DeltaTime, 30.f);
+                CrosshairInAirFactor = FMath::FInterpTo(CrosshairInAirFactor, 0.f, DeltaTime, 30.f);
             }
 
             HUDPackage.CrosshairSpread = CrosshairVelocityFactor + CrosshairInAirFactor;
