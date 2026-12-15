@@ -28,6 +28,7 @@ public:
     void PlayFireMontage(bool bAiming);
 
     virtual void OnRep_ReplicatedMovement() override;
+    void Elim();
 
 protected:
 	// Called when the game starts or when spawned
