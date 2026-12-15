@@ -16,6 +16,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Components/CapsuleComponent.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "TimerManager.h"
 #include "Blaster/Weapon/Weapon.h"
 #include "Blaster/BlasterComponents/CombatComponent.h"
 #include "BlasterAnimInstance.h"
@@ -125,10 +126,30 @@ void ABlasterCharacter::OnRep_ReplicatedMovement()
     TimeSinceLastMovementReplication = 0.f;
 }
 
+void ABlasterCharacter::Elim()
+{
+    MulticastElim();
+    GetWorldTimerManager().SetTimer(
+        ElimTimer,
+        this,
+        &ABlasterCharacter::ElimTimerFinished,
+        ElimDelay
+    );
+}
+
 void ABlasterCharacter::MulticastElim_Implementation()
 {
     bElimmed = true;
     PlayElimMontage();
+}
+
+void ABlasterCharacter::ElimTimerFinished()
+{
+    ABlasterGameMode* BlasterGameMode = GetWorld()->GetAuthGameMode<ABlasterGameMode>();
+    if (BlasterGameMode)
+    {
+        BlasterGameMode->RequestRespawn(this, Controller);
+    }
 }
 
 void ABlasterCharacter::BeginPlay()

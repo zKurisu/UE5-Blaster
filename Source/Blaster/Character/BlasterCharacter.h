@@ -30,6 +30,7 @@ public:
 
     virtual void OnRep_ReplicatedMovement() override;
 
+    void Elim();
     UFUNCTION(NetMulticast, Reliable)
     void MulticastElim();
 
@@ -147,6 +148,13 @@ private:
     class ABlasterPlayerController* BlasterPlayerController;
 
     bool bElimmed = false;
+
+    FTimerHandle ElimTimer;
+
+    UPROPERTY(EditDefaultsOnly)
+    float ElimDelay = 3.f;
+
+    void ElimTimerFinished();
 
 public:	
     void SetOverlappingWeapon(AWeapon* Weapon);
