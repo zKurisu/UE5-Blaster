@@ -29,7 +29,9 @@ public:
     void PlayElimMontage();
 
     virtual void OnRep_ReplicatedMovement() override;
-    void Elim();
+
+    UFUNCTION(NetMulticast, Reliable)
+    void MulticastElim();
 
 protected:
 	// Called when the game starts or when spawned

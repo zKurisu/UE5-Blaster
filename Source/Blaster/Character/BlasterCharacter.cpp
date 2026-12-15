@@ -125,7 +125,7 @@ void ABlasterCharacter::OnRep_ReplicatedMovement()
     TimeSinceLastMovementReplication = 0.f;
 }
 
-void ABlasterCharacter::Elim()
+void ABlasterCharacter::MulticastElim_Implementation()
 {
     bElimmed = true;
     PlayElimMontage();
