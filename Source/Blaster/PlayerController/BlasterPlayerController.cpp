@@ -7,14 +7,14 @@
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 
-void BlasterPlayerController::BeginPlay()
+void ABlasterPlayerController::BeginPlay()
 {
     Super::BeginPlay();
 
     BlasterHUD = Cast<ABlasterHUD>(GetHUD());
 }
 
-void BlasterPlayerController::SetHUDHealth(float Health, float MaxHealth)
+void ABlasterPlayerController::SetHUDHealth(float Health, float MaxHealth)
 {
     BlasterHUD = BlasterHUD == nullptr ? Cast<ABlasterHUD>(GetHUD()) : BlasterHUD;
 
@@ -27,6 +27,6 @@ void BlasterPlayerController::SetHUDHealth(float Health, float MaxHealth)
         const float HealthPercent = Health / MaxHealth;
         BlasterHUD->CharacterOverlay->HealthBar->SetPercent(HealthPercent);
         FString HealthText = FString::Printf(TEXT("%d/%d"), FMath::CeilToInt(Health), FMath::CeilToInt(MaxHealth));
-        BlasterHUD->CharacterOverlay->HealthText.SetText(FText::FromString(HealthText));
+        BlasterHUD->CharacterOverlay->HealthText->SetText(FText::FromString(HealthText));
     }
 }
