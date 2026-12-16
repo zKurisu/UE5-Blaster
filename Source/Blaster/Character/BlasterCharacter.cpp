@@ -28,6 +28,7 @@
 #include "Blaster/Blaster.h"
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/GameMode/BlasterGameMode.h"
+#include "Blaster/PlayerState/BlasterPlayerState.h"
 
 // Sets default values
 ABlasterCharacter::ABlasterCharacter()
@@ -244,6 +245,7 @@ void ABlasterCharacter::Tick(float DeltaTime)
     }
 
     HideCameraIfCharacterClose();
+    PollInit();
 }
 
 // Called to bind functionality to input
@@ -618,6 +620,18 @@ void ABlasterCharacter::OnRep_Health()
 {
     UpdateHUDHealth();
     PlayHitReactMontage();
+}
+
+void ABlasterCharacter::PollInit()
+{
+    if (BlasterPlayerState == nullptr)
+    {
+        BlasterPlayerState = GetPlayerState<ABlasterPlayerState>();
+        if (BlasterPlayerState)
+        {
+            BlasterPlayerState->AddToScore(0.f);
+        }
+    }
 }
 
 void ABlasterCharacter::UpdateHUDHealth()
