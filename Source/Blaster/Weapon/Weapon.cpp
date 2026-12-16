@@ -170,6 +170,8 @@ void AWeapon::Dropped()
     FDetachmentTransformRules DetachRules(EDetachmentRule::KeepWorld, true);
     WeaponMesh->DetachFromComponent(DetachRules);
     SetOwner(nullptr);
+    BlasterOwnerCharacter = nullptr;
+    BlasterOwnerController = nullptr;
 }
 
 void AWeapon::SpendRound()
@@ -199,6 +201,14 @@ void AWeapon::SetHUDAmmo()
 void AWeapon::OnRep_Owner()
 {
     Super::OnRep_Owner();
-    SetHUDAmmo();
+    if (Owner == nullptr)
+    {
+        BlasterOwnerCharacter = nullptr;
+        BlasterOwnerController = nullptr;
+    }
+    else
+    {
+        SetHUDAmmo();
+    }
 }
 
