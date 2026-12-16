@@ -29,6 +29,7 @@
 #include "Blaster/PlayerController/BlasterPlayerController.h"
 #include "Blaster/GameMode/BlasterGameMode.h"
 #include "Blaster/PlayerState/BlasterPlayerState.h"
+#include "Blaster/Weapon/WeaponTypes.h"
 
 // Sets default values
 ABlasterCharacter::ABlasterCharacter()
@@ -87,6 +88,27 @@ void ABlasterCharacter::PlayFireMontage(bool bAiming)
         AnimInstance->Montage_Play(FireWeaponMontage);
         FName SectionName;
         SectionName = bAiming ? FName("RifleAim") : FName("RifleHip");
+        AnimInstance->Montage_JumpToSection(SectionName);
+    }
+}
+
+void ABlasterCharacter::PlayReloadMontage()
+{
+    if (Combat == nullptr || Combat->EquippedWeapon == nullptr) return;
+
+    UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
+    if (AnimInstance && ReloadMontage)
+    {
+        AnimInstance->Montage_Play(ReloadMontage);
+        FName SectionName;
+
+        switch (Combat->EquippedWeapon->GetWeaponType())
+        {
+        case EWeaponType::EWT_AssaultRifle:
+            SectionName = FName("Rifle");
+            break;
+        }
+
         AnimInstance->Montage_JumpToSection(SectionName);
     }
 }
@@ -350,6 +372,14 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
             this, &ThisClass::FireButtonReleased
         );
     }
+
+    if (ReloadAction)
+    {
+        Input->BindAction(
+            ReloadAction, ETriggerEvent::Started,
+            this, &ThisClass::ReloadButtonPressed
+        );
+    }
 }
 
 void ABlasterCharacter::Move(const FInputActionValue& Value)
@@ -416,6 +446,15 @@ void ABlasterCharacter::CrouchButtonPressed()
         Crouch();
     }
 }
+
+void ABlasterCharacter::ReloadButtonPressed()
+{
+    if (Combat)
+    {
+        Combat->Reload();
+    }
+}
+
 
 void ABlasterCharacter::AimButtonPressed()
 {
@@ -704,3 +743,8 @@ FVector ABlasterCharacter::GetHitTarget() const
     return Combat->HitTarget;
 }
 
+ECombatState ABlasterCharacter::GetCombatState() const
+{
+    if (Combat == nullptr) return ECombatState::ECS_MAX;
+    return Combat->CombatState;
+}
