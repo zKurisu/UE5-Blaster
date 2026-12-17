@@ -146,6 +146,7 @@ void ABlasterCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
     );
 
     DOREPLIFETIME(ABlasterCharacter, Health)
+    DOREPLIFETIME(ABlasterCharacter, bDisableGameplay);
 }
 
 void ABlasterCharacter::OnRep_ReplicatedMovement()
@@ -193,10 +194,7 @@ void ABlasterCharacter::MulticastElim_Implementation()
     // Disable character movement
     GetCharacterMovement()->DisableMovement();
     GetCharacterMovement()->StopMovementImmediately();
-    if (BlasterPlayerController)
-    {
-        DisableInput(BlasterPlayerController);
-    }
+    bDisableGameplay = true;
     // Disable Collision
     GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -239,6 +237,10 @@ void ABlasterCharacter::Destroyed()
     {
         ElimBotComponent->DestroyComponent();
     }
+    if (Combat && Combat->EquippedWeapon)
+    {
+        Combat->EquippedWeapon->Destroy();
+    }
 }
 
 void ABlasterCharacter::BeginPlay()
@@ -256,6 +258,19 @@ void ABlasterCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+    RotateInPlace(DeltaTime);
+    HideCameraIfCharacterClose();
+    PollInit();
+}
+
+void ABlasterCharacter::RotateInPlace(float DeltaTime)
+{
+    if (bDisableGameplay)
+    {
+        bUseControllerRotationYaw = false;
+        TurningInPlace = ETurningInPlace::ETIP_NotTurning;
+        return;
+    }
     if (GetLocalRole() > ENetRole::ROLE_SimulatedProxy && IsLocallyControlled())
     {
         AimOffset(DeltaTime);
@@ -269,9 +284,6 @@ void ABlasterCharacter::Tick(float DeltaTime)
         }
         CalculateAO_Pitch();
     }
-
-    HideCameraIfCharacterClose();
-    PollInit();
 }
 
 // Called to bind functionality to input
@@ -384,6 +396,7 @@ void ABlasterCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 
 void ABlasterCharacter::Move(const FInputActionValue& Value)
 {
+    if (bDisableGameplay) return;
     if (!Controller)
     {
         return;
@@ -413,6 +426,7 @@ void ABlasterCharacter::Look(const FInputActionValue& Value)
 
 void ABlasterCharacter::EquipButtonPressed()
 {
+    if (bDisableGameplay) return;
     if (Combat)
     {
         if (HasAuthority())
@@ -437,6 +451,7 @@ void ABlasterCharacter::ServerEquipButtonPressed_Implementation()
 
 void ABlasterCharacter::CrouchButtonPressed()
 {
+    if (bDisableGameplay) return;
     if (bIsCrouched)
     {
         UnCrouch();
@@ -449,6 +464,7 @@ void ABlasterCharacter::CrouchButtonPressed()
 
 void ABlasterCharacter::ReloadButtonPressed()
 {
+    if (bDisableGameplay) return;
     if (Combat)
     {
         Combat->Reload();
@@ -458,6 +474,7 @@ void ABlasterCharacter::ReloadButtonPressed()
 
 void ABlasterCharacter::AimButtonPressed()
 {
+    if (bDisableGameplay) return;
     if (Combat)
     {
         Combat->SetAiming(true);
@@ -466,6 +483,7 @@ void ABlasterCharacter::AimButtonPressed()
 
 void ABlasterCharacter::AimButtonReleased()
 {
+    if (bDisableGameplay) return;
     if (Combat)
     {
         Combat->SetAiming(false);
@@ -571,6 +589,7 @@ void ABlasterCharacter::SimProxiesTurn()
 
 void ABlasterCharacter::Jump()
 {
+    if (bDisableGameplay) return;
     if (bIsCrouched)
     {
         UnCrouch();
@@ -583,6 +602,7 @@ void ABlasterCharacter::Jump()
 
 void ABlasterCharacter::FireButtonPressed()
 {
+    if (bDisableGameplay) return;
     if (Combat)
     {
         Combat->FireButtonPressed(true);
@@ -592,6 +612,7 @@ void ABlasterCharacter::FireButtonPressed()
 
 void ABlasterCharacter::FireButtonReleased()
 {
+    if (bDisableGameplay) return;
     if (Combat)
     {
         Combat->FireButtonPressed(false);

@@ -7,6 +7,7 @@
 #include "Blaster/HUD/Announcement.h"
 #include "Blaster/Character/BlasterCharacter.h"
 #include "Blaster/GameMode/BlasterGameMode.h"
+#include "Blaster/BlasterComponents/CombatComponent.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "Net/UnrealNetwork.h"
@@ -57,10 +58,6 @@ void ABlasterPlayerController::ServerCheckMatchState_Implementation()
         LevelStartingTime = GameMode->LevelStartingTime;
         MatchState = GameMode->GetMatchState();
         ClientJoinMidgame(MatchState, WarmupTime, MatchTime, CooldownTime, LevelStartingTime);
-        if (BlasterHUD && MatchState == MatchState::WaitingToStart)
-        {
-            BlasterHUD->AddAnnouncement();
-        }
     }
 }
 
@@ -329,7 +326,10 @@ void ABlasterPlayerController::HandleCooldown()
     BlasterHUD = BlasterHUD == nullptr ? Cast<ABlasterHUD>(GetHUD()) : BlasterHUD;
     if (BlasterHUD)
     {
-        BlasterHUD->CharacterOverlay->RemoveFromParent();
+        if (BlasterHUD->CharacterOverlay)
+        {
+            BlasterHUD->CharacterOverlay->RemoveFromParent();
+        }
         bool bHUDValid = BlasterHUD->Announcement &&
             BlasterHUD->Announcement->AnnouncementText &&
             BlasterHUD->Announcement->InfoText;
@@ -340,6 +340,13 @@ void ABlasterPlayerController::HandleCooldown()
             BlasterHUD->Announcement->AnnouncementText->SetText(FText::FromString(AnnouncementText));
             BlasterHUD->Announcement->InfoText->SetText(FText());
         }
+    }
+
+    ABlasterCharacter* BlasterCharacter = Cast<ABlasterCharacter>(GetPawn());
+    if (BlasterCharacter && BlasterCharacter->GetCombat())
+    {
+        BlasterCharacter->bDisableGameplay = true;
+        BlasterCharacter->GetCombat()->FireButtonPressed(false);
     }
 }
 
