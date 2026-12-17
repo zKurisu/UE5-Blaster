@@ -161,7 +161,7 @@ void ABlasterPlayerController::ClientReportServerTime_Implementation(float TimeO
 
 float ABlasterPlayerController::GetServerTime()
 {
-    if (HasAuthority()) return Getworld()->GetTimeSeconds();
+    if (HasAuthority()) return GetWorld()->GetTimeSeconds();
     else return GetWorld()->GetTimeSeconds() + ClientServerDelta;
 }
 
