@@ -176,7 +176,7 @@ void AWeapon::Dropped()
 
 void AWeapon::SpendRound()
 {
-    Ammo = FMath::Clamp(Ammo - 1, 0, MaxCapacity);
+    Ammo = FMath::Clamp(Ammo - 1, 0, MagCapacity);
     SetHUDAmmo();
 }
 
@@ -210,6 +210,12 @@ void AWeapon::OnRep_Owner()
     {
         SetHUDAmmo();
     }
+}
+
+void AWeapon::AddAmmo(int32 AmmoToAdd)
+{
+    Ammo = FMath::Clamp(Ammo - AmmoToAdd, 0, MagCapacity);
+    SetHUDAmmo();
 }
 
 bool AWeapon::IsEmpty()
