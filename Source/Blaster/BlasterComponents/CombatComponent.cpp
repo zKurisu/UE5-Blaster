@@ -10,6 +10,7 @@
 #include "DrawDebugHelpers.h"
 #include "Camera/CameraComponent.h"
 #include "TimerManager.h"
+#include "Sound/SoundCue.h"
 
 #include "Blaster/Weapon/Weapon.h"
 #include "Blaster/Character/BlasterCharacter.h"
@@ -165,6 +166,16 @@ void UCombatComponent::EquipWeapon(AWeapon* WeaponToEquip)
 
     Character->GetCharacterMovement()->bOrientRotationToMovement = false;
     Character->bUseControllerRotationYaw = true;
+
+    // Play equip sound on server
+    if (EquippedWeapon->EquipSound)
+    {
+        UGameplayStatics::PlaySoundAtLocation(
+            this,
+            EquippedWeapon->EquipSound,
+            Character->GetActorLocation()
+        );
+    }
 }
 
 void UCombatComponent::Reload()
@@ -261,6 +272,16 @@ void UCombatComponent::OnRep_EquippedWeapon()
         }
         Character->GetCharacterMovement()->bOrientRotationToMovement = false;
         Character->bUseControllerRotationYaw = true;
+
+        // Play equip sound on client
+        if (EquippedWeapon->EquipSound)
+        {
+            UGameplayStatics::PlaySoundAtLocation(
+                this,
+                EquippedWeapon->EquipSound,
+                Character->GetActorLocation()
+            );
+        }
     }
 }
 
