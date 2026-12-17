@@ -34,6 +34,20 @@ void ABlasterGameMode::Tick(float DeltaTime)
     }
 }
 
+void ABlasterGameMode::OnMatchStateSet()
+{
+    Super::OnMatchStateSet();
+
+    for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        ABlasterPlayerController* BlasterPlayerController = Cast<ABlasterPlayerController>(*It);
+        if (BlasterPlayerController)
+        {
+            BlasterPlayerController->OnMatchStateSet(MatchState);
+        }
+    }
+}
+
 void ABlasterGameMode::PlayerEliminated(class ABlasterCharacter* ElimmedCharacter, class ABlasterPlayerController* VictimController, ABlasterPlayerController* AttackerController)
 {
     ABlasterPlayerState* AttackerPlayerState = AttackerController ? Cast<ABlasterPlayerState>(AttackerController->PlayerState) : nullptr;
@@ -69,3 +83,4 @@ void ABlasterGameMode::RequestRespawn(class ACharacter* ElimmedCharacter, AContr
         RestartPlayerAtPlayerStart(ElimmedController, PlayerStarts[Selection]);
     }
 }
+
