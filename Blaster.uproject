@@ -16,6 +16,10 @@
 	],
 	"Plugins": [
 		{
+			"Name": "MultiPlayerSessions",
+			"Enabled": true
+		},
+		{
 			"Name": "ModelingToolsEditorMode",
 			"Enabled": true,
 			"TargetAllowList": [

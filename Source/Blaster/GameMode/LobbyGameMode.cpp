@@ -2,21 +2,34 @@
 
 
 #include "LobbyGameMode.h"
-#include "GameFramework/GameStateBase.h"
+#include "TimerManager.h"
 
 void ALobbyGameMode::PostLogin(APlayerController* NewPlayer)
 {
     Super::PostLogin(NewPlayer);
 
-    int32 NumberOfPlayers = GameState.Get()->PlayerArray.Num();
-    if (NumberOfPlayers == 2)
+    UE_LOG(LogTemp, Display, TEXT("Blaster: Lobby %d/%d"), GetNumPlayers(), RequiredPlayers);
+    if (GetNumPlayers() >= RequiredPlayers && !GetWorldTimerManager().IsTimerActive(TravelTimer))
     {
-        UWorld* World = GetWorld();
-        if (World)
-        {
-            bUseSeamlessTravel = true;
-            World->ServerTravel(FString("/Game/Maps/BlasterMap?listen"));
-        }
+        GetWorldTimerManager().SetTimer(TravelTimer, this, &ThisClass::StartDuel, 5.f, false);
+    }
+}
+
+void ALobbyGameMode::Logout(AController* Exiting)
+{
+    Super::Logout(Exiting);
+    if (GetNumPlayers() < RequiredPlayers)
+    {
+        GetWorldTimerManager().ClearTimer(TravelTimer);
+    }
+}
+
+void ALobbyGameMode::StartDuel()
+{
+    if (GetNumPlayers() >= RequiredPlayers)
+    {
+        bUseSeamlessTravel = true;
+        GetWorld()->ServerTravel(TEXT("/Game/Maps/BlasterMap"));
     }
 }
 

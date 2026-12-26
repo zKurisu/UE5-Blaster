@@ -19,6 +19,12 @@ void ABlasterPlayerController::BeginPlay()
 {
     Super::BeginPlay();
 
+    if (IsLocalController() && FParse::Param(FCommandLine::Get(), TEXT("LocalDuel")))
+    {
+        SetInputMode(FInputModeGameOnly());
+        SetShowMouseCursor(false);
+    }
+
     BlasterHUD = Cast<ABlasterHUD>(GetHUD());
     ServerCheckMatchState();
 }

@@ -1,7 +1,10 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 #include "Menu.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Components/Button.h"
+#include "Components/CanvasPanelSlot.h"
+#include "Components/TextBlock.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -9,12 +12,39 @@
 #include "OnlineSubsystem.h"
 #include "OnlineSessionSettings.h"
 #include "MultiplayerSessionsSubsystem.h"
+#include "TimerManager.h"
 
 void UMenu::MenuSetup(int32 NumberOfPublicConnections, FString TypeOfMatch, FString LobbyPath)
 {
     PathToLobby = FString::Printf(TEXT("%s?listen"), *LobbyPath);
     NumPublicConnections = NumberOfPublicConnections;
     MatchType = TypeOfMatch;
+    const TArray<FName> Buttons = {TEXT("HostButton"), TEXT("JoinButton"), TEXT("QuitButton")};
+    for (int32 Index = 0; Index < Buttons.Num(); ++Index)
+    {
+        UButton* Button = Cast<UButton>(GetWidgetFromName(Buttons[Index]));
+        if (!Button) continue;
+        if (UCanvasPanelSlot* SlotData = Cast<UCanvasPanelSlot>(Button->Slot))
+        {
+            SlotData->SetAnchors(FAnchors(0.085f, 0.52f));
+            SlotData->SetAlignment(FVector2D::ZeroVector);
+            SlotData->SetAutoSize(false);
+            SlotData->SetPosition(FVector2D(0.f, Index * 86.f));
+            SlotData->SetSize(FVector2D(350.f, 70.f));
+        }
+        FButtonStyle Style = Button->GetStyle();
+        Style.Normal = FSlateRoundedBoxBrush(Index == 0 ? FLinearColor(0.06f, 0.83f, 0.76f) : FLinearColor(0.008f, 0.027f, 0.055f, 0.94f), 6.f);
+        Style.Hovered = FSlateRoundedBoxBrush(FLinearColor(1.f, 0.32f, 0.12f), 6.f);
+        Style.Pressed = Style.Hovered;
+        Button->SetStyle(Style);
+        if (UTextBlock* Label = Cast<UTextBlock>(Button->GetContent()))
+        {
+            FSlateFontInfo Font = Label->GetFont();
+            Font.Size = 25;
+            Label->SetFont(Font);
+            Label->SetColorAndOpacity(Index == 0 ? FLinearColor(0.005f, 0.025f, 0.05f) : FLinearColor::White);
+        }
+    }
     AddToViewport();
     SetVisibility(ESlateVisibility::Visible);
     SetIsFocusable(true);
@@ -31,6 +61,20 @@ void UMenu::MenuSetup(int32 NumberOfPublicConnections, FString TypeOfMatch, FStr
             PlayerController->SetInputMode(InputModeData);
             PlayerController->SetShowMouseCursor(true);
         }
+    }
+
+    if (FParse::Param(FCommandLine::Get(), TEXT("LocalDuel")))
+    {
+        FTimerHandle AutoClick;
+        if (FParse::Param(FCommandLine::Get(), TEXT("DuelHost")))
+        {
+            World->GetTimerManager().SetTimer(AutoClick, this, &UMenu::HostButtonClicked, 5.f, false);
+        }
+        else if (FParse::Param(FCommandLine::Get(), TEXT("DuelJoin")))
+        {
+            World->GetTimerManager().SetTimer(AutoClick, this, &UMenu::JoinButtonClicked, 5.f, false);
+        }
+        return;
     }
 
     UGameInstance* GameInstance = GetGameInstance();
@@ -57,6 +101,15 @@ void UMenu::NativeDestruct()
 
 void UMenu::HostButtonClicked()
 {
+    if (FParse::Param(FCommandLine::Get(), TEXT("LocalDuel")))
+    {
+        if (GetWorld()->ServerTravel(PathToLobby))
+        {
+            HostButton->SetIsEnabled(false);
+            JoinButton->SetIsEnabled(false);
+        }
+        return;
+    }
     HostButton->SetIsEnabled(false);
     if (MultiplayerSessionsSubsystem)
     {
@@ -66,6 +119,11 @@ void UMenu::HostButtonClicked()
 
 void UMenu::JoinButtonClicked()
 {
+    if (FParse::Param(FCommandLine::Get(), TEXT("LocalDuel")))
+    {
+        GetOwningPlayer()->ClientTravel(TEXT("127.0.0.1:7777"), TRAVEL_Absolute);
+        return;
+    }
     JoinButton->SetIsEnabled(false);
     if (MultiplayerSessionsSubsystem)
     {

@@ -16,4 +16,11 @@ class BLASTER_API ALobbyGameMode : public AGameMode
 	
 public:
     virtual void PostLogin(APlayerController* NewPlayer) override;
+    virtual void Logout(AController* Exiting) override;
+
+    static constexpr int32 RequiredPlayers = 2;
+
+private:
+    void StartDuel();
+    FTimerHandle TravelTimer;
 };

@@ -253,6 +253,7 @@ void ABlasterCharacter::Destroyed()
 void ABlasterCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+    OverheadWidget->SetVisibility(FParse::Param(FCommandLine::Get(), TEXT("ShowNetRoles")));
 	
     UpdateHUDHealth();
     if (HasAuthority())
